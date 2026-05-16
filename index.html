@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ZEROX // ADMIN PANEL // NEURAL EDITION</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="neural-bg"></div>
+<div id="toastContainer"></div>
+<div class="cyber-container">
+  
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="login-screen">
+    <div class="glitch-overlay"></div>
+    <div class="cyber-logo">
+      <h1>ZEROX</h1>
+      <div class="subtitle">NEURAL_ADMIN v4.0</div>
+      <div class="scan-line"></div>
+    </div>
+    <div class="login-card">
+      <div class="terminal-header">
+        <div class="terminal-dot"></div>
+        <div class="terminal-dot yellow"></div>
+        <div class="terminal-dot green"></div>
+        <div class="terminal-title">SECURE_TERMINAL</div>
+      </div>
+      <div class="input-group">
+        <div class="input-label">
+          <span class="prompt">></span>
+          <span>ACCESS_KEY</span>
+        </div>
+        <input type="password" id="passwordInput" class="cyber-input" placeholder="********" autocomplete="off" />
+      </div>
+      <button class="cyber-btn" onclick="authenticate()">[ AUTHENTICATE ]</button>
+      <div id="loginError" class="error-text">// ACCESS DENIED: INVALID KEY</div>
+      <div class="access-hint">
+        > DEFAULT_KEY: zerox2024
+        <div id="lockoutHint" style="margin-top:6px; display:none;">// LOCKED: WAIT <span id="lockoutSeconds">0</span>s</div>
+      </div>
+    </div>
+    <div class="cyber-footer">[ SYSTEM: ONLINE ] [ ENCRYPTION: AES-256 ] [ NODE: PRIME ]</div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="dashboard" style="display:none;">
+    <div class="cyber-header">
+      <div class="header-left">
+        <h2>ZEROX://NEURAL_ADMIN</h2>
+        <span id="connectionStatus">[ CONNECTING ]</span>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" onclick="showShortcuts()">?</button>
+        <button class="icon-btn" onclick="refreshData()">⟳</button>
+        <button class="icon-btn" onclick="logout()">⏻</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">TOTAL_USERS</div>
+        <div class="stat-value" id="totalUsers">00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">ACTIVE</div>
+        <div class="stat-value" id="activeUsers">00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">GAMES</div>
+        <div class="stat-value" id="totalGames">00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">PRO_REXEN</div>
+        <div class="stat-value" id="proRexenUsers">00</div>
+      </div>
+    </div>
+
+    <div class="cyber-tabs">
+      <button class="tab-btn active" onclick="switchTab('users', event)">[ USERS ]</button>
+      <button class="tab-btn" onclick="switchTab('games', event)">[ GAMES ]</button>
+      <button class="tab-btn" onclick="switchTab('settings', event)">[ CONFIG ]</button>
+      <button class="tab-btn" onclick="switchTab('logs', event)">[ LOG ]</button>
+    </div>
+
+    <!-- Users Panel -->
+    <div id="usersPanel" class="panel">
+      <div class="panel-header">
+        <h3>> USER_DATABASE</h3>
+        <div style="display:flex; gap:6px;">
+          <button class="add-btn" onclick="selectAllUsers()">☑ ALL</button>
+          <button class="add-btn" onclick="exportFilteredUsersCSV()">CSV</button>
+          <button class="add-btn" onclick="openUserModal()">+ ADD</button>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <div class="chart-title">> USER_STATUS_OVERVIEW</div>
+        <div class="chart-bars" id="chartBars"></div>
+      </div>
+
+      <div id="bulkBar" class="bulk-bar" style="display:none;"></div>
+
+      <div class="power-bar">
+        <span class="power-chip" id="usersMeta">> READY</span>
+        <select id="sortBy" class="filter-select">
+          <option value="added_desc">SORT: ADDED ↓</option>
+          <option value="added_asc">SORT: ADDED ↑</option>
+          <option value="expiry_asc">SORT: EXPIRY ↑</option>
+          <option value="expiry_desc">SORT: EXPIRY ↓</option>
+        </select>
+        <select id="pageSize" class="filter-select">
+          <option value="20">PAGE: 20</option>
+          <option value="40">PAGE: 40</option>
+          <option value="80">PAGE: 80</option>
+        </select>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="userSearchInput" class="search-input" placeholder="SEARCH_DEVICE_ID / NOTES... (press /)" />
+        <select id="statusFilter" class="filter-select">
+          <option value="all">ALL</option>
+          <option value="active">ACTIVE</option>
+          <option value="expired">EXPIRED</option>
+          <option value="pending">PENDING</option>
+          <option value="banned">BANNED</option>
+        </select>
+      </div>
+
+      <div id="usersList" class="user-list"></div>
+
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button class="action-btn" onclick="prevPage()">◀ PREV</button>
+        <button class="action-btn" onclick="nextPage()">NEXT ▶</button>
+      </div>
+    </div>
+
+    <!-- Games Panel -->
+    <div id="gamesPanel" class="panel" style="display:none;">
+      <div class="panel-header">
+        <h3>> GAME_REGISTRY</h3>
+        <button class="add-btn" onclick="openGameModal()">+ ADD</button>
+      </div>
+      <div id="gamesList" class="game-list"></div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div id="settingsPanel" class="panel" style="display:none;">
+      <div class="panel-header">
+        <h3>> SYSTEM_CONFIG</h3>
+      </div>
+
+      <div class="settings-group">
+        <div class="input-label">> MAINTENANCE_MODE</div>
+        <div class="settings-row">
+          <label class="toggle-switch">
+            <input type="checkbox" id="maintenanceToggle" onchange="toggleMaintenance()" />
+            <span>ENABLE MAINTENANCE</span>
+          </label>
+        </div>
+        <div style="margin-top:10px;">
+          <input type="text" id="maintenanceMessage" class="form-control" placeholder="Maintenance message for users" />
+          <button class="add-btn" style="margin-top:8px; width:100%;" onclick="updateMaintenanceMessage()">UPDATE MESSAGE</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="input-label">> GLOBAL_NOTICE</div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="globalNoticeInput" class="form-control" placeholder="Global notice for all users" style="flex:1;" />
+          <button class="add-btn" onclick="updateGlobalNotice()">UPDATE</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="input-label">> CHANGE_MASTER_KEY</div>
+        <div style="display:flex; gap:8px;">
+          <input type="password" id="newPasswordInput" class="form-control" placeholder="NEW_KEY" style="flex:1;" />
+          <button class="add-btn" onclick="changePassword()">UPDATE</button>
+        </div>
+        <div style="margin-top:10px; font-size:10px; color:#00ff4188;">
+          // ADVANCED: key is stored hashed (SHA-256) + lockout on failures
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="input-label">> DATA_OPERATIONS</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="action-btn" onclick="exportData()">📤 EXPORT ALL</button>
+          <button class="action-btn" onclick="document.getElementById('importFile').click()">📥 IMPORT BACKUP</button>
+          <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)" />
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="input-label">> BROADCAST_MESSAGE</div>
+        <textarea id="broadcastInput" class="notes-field" placeholder="Type a broadcast message to all users..." oninput="updateBroadcastPreview?.()"></textarea>
+        <div class="power-chip" style="margin-top:8px; color:#ffcc00; border-color:#ffcc0055;" id="broadcastPreview">&gt; [PREVIEW EMPTY]</div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="add-btn" style="flex:1;" onclick="sendBroadcast()">📡 SEND BROADCAST</button>
+          <button class="add-btn" onclick="clearBroadcast()">✕ CLEAR</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="input-label">> SYSTEM_INFO</div>
+        <div style="font-family:'Share Tech Mono',monospace; font-size:11px; color:#00ff4188;">
+          <div>DATABASE: <span id="dbStatus" style="color:var(--cyber-green);">CONNECTING</span></div>
+          <div>VERSION: ZEROX_ADMIN v4.0</div>
+          <div>LAST_SYNC: <span id="lastUpdateTime">--/--/----</span></div>
+          <div>ENCRYPTION: AES-256-GCM</div>
+          <div>FIREBASE: REAL-TIME SYNC ACTIVE</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Activity Log Panel -->
+    <div id="logsPanel" class="panel" style="display:none;">
+      <div class="panel-header">
+        <h3>> ACTIVITY_LOG</h3>
+        <div style="display:flex; gap:6px;">
+          <button class="add-btn" onclick="syncAuditLog()">SYNC</button>
+          <button class="add-btn" onclick="clearLogs()">CLEAR</button>
+        </div>
+      </div>
+      <div id="logsList" class="log-list"></div>
+    </div>
+
+    <div class="cyber-footer">
+      >_ ZEROX_NEURAL_EDGE // REAL-TIME SYNC // HOLOGRAPHIC UI
+    </div>
+  </div>
+</div>
+
+<!-- User Modal -->
+<div id="userModal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>> <span id="userModalTitle">ADD_USER</span></h3>
+      <button class="close-modal" onclick="closeUserModal()">✕</button>
+    </div>
+    <form onsubmit="saveUser(event)">
+      <input type="hidden" id="userId" />
+      <div class="form-group">
+        <label>DEVICE_ID *</label>
+        <input type="text" id="userDeviceId" class="form-control" required placeholder="0x..." autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <label>STATUS</label>
+        <select id="userStatus" class="form-control">
+          <option value="active">ACTIVE</option>
+          <option value="pending">PENDING</option>
+          <option value="expired">EXPIRED</option>
+          <option value="banned">BANNED</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>EXPIRY_DATE (OPTIONAL)</label>
+        <div class="preset-row">
+          <button type="button" class="preset-btn" onclick="setExpiry?.(1)">+1D</button>
+          <button type="button" class="preset-btn" onclick="setExpiry?.(7)">+7D</button>
+          <button type="button" class="preset-btn" onclick="setExpiry?.(30)">+30D</button>
+          <button type="button" class="preset-btn" onclick="setExpiry?.(90)">+90D</button>
+          <button type="button" class="preset-btn" onclick="setExpiry?.(365)">+1Y</button>
+          <button type="button" class="preset-btn" onclick="clearExpiry?.()">NEVER</button>
+        </div>
+        <input type="datetime-local" id="userExpiry" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label>PRO_REXEN_ACCESS</label>
+        <select id="userProRexen" class="form-control">
+          <option value="false">DISABLED</option>
+          <option value="true">ENABLED</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>ADMIN_NOTES (OPTIONAL)</label>
+        <textarea id="userNotes" class="notes-field" placeholder="Internal notes about this user..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="action-btn" onclick="closeUserModal()">CANCEL</button>
+        <button type="submit" class="action-btn" style="border-color:var(--cyber-green); color:var(--cyber-green);">SAVE_USER</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Game Modal -->
+<div id="gameModal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>> <span id="gameModalTitle">ADD_GAME</span></h3>
+      <button class="close-modal" onclick="closeGameModal()">✕</button>
+    </div>
+    <form onsubmit="saveGame(event)">
+      <input type="hidden" id="gameId" />
+      <div class="form-group">
+        <label>GAME_NAME *</label>
+        <input type="text" id="gameName" class="form-control" required placeholder="e.g., 51_GAME" />
+      </div>
+      <div class="form-group">
+        <label>GAME_URL *</label>
+        <input type="url" id="gameLink" class="form-control" required placeholder="https://..." />
+      </div>
+      <div class="form-group">
+        <label>IMAGE_URL *</label>
+        <input type="url" id="gameImage" class="form-control" required placeholder="https://i.ibb.co/..." />
+      </div>
+      <div class="form-group">
+        <label>ACTIVE</label>
+        <select id="gameActive" class="form-control">
+          <option value="true">ACTIVE</option>
+          <option value="false">INACTIVE</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>DISPLAY ORDER</label>
+        <input type="number" id="gameOrder" class="form-control" value="0" placeholder="0 = first" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="action-btn" onclick="closeGameModal()">CANCEL</button>
+        <button type="submit" class="action-btn" style="border-color:var(--cyber-green); color:var(--cyber-green);">SAVE_GAME</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>
